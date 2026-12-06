@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#040406" />
+  <title>FOXY AI // Orbital Personal Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Subtle Sci-Fi Grid & Vignette Background -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top HUD Header with FOXY AI Logo -->
+    <header class="hud-header">
+      <div class="brand">
+        <!-- Geometric Minimalist Fox + Orbital Emblem -->
+        <svg class="brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="4 3" />
+          <path d="M11 12L17 17H23L29 12L27 23L20 29L13 23L11 12Z" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
+          <circle cx="20" cy="21" r="2" fill="#ffffff" />
+        </svg>
+        <div class="brand-text">
+          <div class="brand-title">FOXY <span>AI</span></div>
+          <div class="brand-sub">ORBITAL OS // V0.1</div>
+        </div>
+      </div>
+
+      <!-- Desktop & Tablet Navigation -->
+      <nav class="hud-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-btn active" data-view="assistant">
+          <span class="nav-dot"></span> CORE CHAT
+        </button>
+        <button type="button" class="nav-btn" data-view="wellbeing">
+          <span class="nav-dot"></span> WELLBEING
+        </button>
+      </nav>
+
+      <!-- Live Telemetry Status & Voice Toggle -->
+      <div class="hud-status-group">
+        <button type="button" id="voiceReplyToggle" class="icon-pill" title="Toggle Foxy Voice Output" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path id="voiceWave" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" opacity="0.35" />
+          </svg>
+          <span class="pill-label">AUDIO OFF</span>
+        </button>
+
+        <div class="system-badge" id="orbStateBadge">
+          <span class="pulse-dot"></span>
+          <span id="orbStateText">NOMINAL</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="hud-main">
+      <!-- VIEW 1: ASSISTANT CORE (Orb + Modern Chat) -->
+      <section id="view-assistant" class="view active assistant-layout">
+        <!-- Left / Top Stage: Central Glowing White Orb & Orbital Rings -->
+        <div class="orb-stage">
+          <div class="hud-corner tl">SEC-01 // CORE</div>
+          <div class="hud-corner tr" id="clockReadout">--:--:--</div>
+
+          <button
+            type="button"
+            id="foxyOrbButton"
+            class="orb-wrapper"
+            data-state="idle"
+            aria-label="Foxy AI Core Orb. Tap to ping assistant."
+          >
+            <!-- Outer Orbital Ring (Slow Clockwise) -->
+            <svg class="orbital-ring ring-outer" viewBox="0 0 320 320" fill="none">
+              <circle cx="160" cy="160" r="150" stroke="rgba(255,255,255,0.14)" stroke-width="1" stroke-dasharray="6 8" />
+              <circle cx="160" cy="10" r="3" fill="#ffffff" opacity="0.8" />
+              <circle cx="160" cy="310" r="2" fill="#ffffff" opacity="0.4" />
+            </svg>
+
+            <!-- Middle Telemetry Ring (Counter-Clockwise) -->
+            <svg class="orbital-ring ring-mid" viewBox="0 0 260 260" fill="none">
+              <circle cx="130" cy="130" r="118" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" stroke-dasharray="48 18 10 18" />
+              <path d="M130 4V16M130 244V256M4 130H16M244 130H256" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" />
+            </svg>
+
+            <!-- Inner Precision Ring -->
+            <svg class="orbital-ring ring-inner" viewBox="0 0 200 200" fill="none">
+              <circle cx="100" cy="100" r="88" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="2 6" />
+              <path d="M38 38 A 88 88 0 0 1 162 38" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+            </svg>
+
+            <!-- Acoustic Wave Halo (Activates while listening/speaking) -->
+            <div class="orb-halo"></div>
+
+            <!-- Central Glowing White AI Core -->
+            <div class="orb-core">
+              <div class="orb-core-shine"></div>
+            </div>
+          </button>
+
+          <div class="orb-caption">
+            <p id="orbPromptHint">Tap core to ping &middot; Ready for voice or text</p>
+          </div>
+        </div>
+
+        <!-- Right / Bottom Stage: Modern Chat Interface -->
+        <div class="chat-panel">
+          <div class="chat-header-bar">
+            <span class="mono-label">COMMS STREAM // DEMO CORE</span>
+            <button type="button" id="clearChatBtn" class="ghost-btn" title="Clear conversation">RESET</button>
+          </div>
+
+          <!-- Messages Feed -->
+          <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+
+          <!-- Quick Starter Chips -->
+          <div class="quick-prompts" id="quickPrompts">
+            <button type="button" class="chip" data-prompt="Hello">Say Hello</button>
+            <button type="button" class="chip" data-prompt="Give me a quick daily briefing">Daily briefing</button>
+            <button type="button" class="chip" data-prompt="How is my digital wellbeing looking?">Wellbeing check</button>
+            <button type="button" class="chip" data-prompt="Start a 25 minute focus session">Focus mode</button>
+            <button type="button" class="chip" data-prompt="Who are you?">Who are you?</button>
+          </div>
+
+          <!-- Command Input Bar -->
+          <form id="chatForm" class="chat-input-bar" autocomplete="off">
+            <button
+              type="button"
+              id="micBtn"
+              class="action-btn mic-btn"
+              title="Voice Input"
+              aria-label="Start voice input"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+              </svg>
+            </button>
+
+            <input
+              id="chatInput"
+              type="text"
+              enterkeyhint="send"
+              placeholder="Ask FOXY AI anything..."
+              aria-label="Ask FOXY AI a question"
+            />
+
+            <button type="submit" id="sendBtn" class="action-btn send-btn" aria-label="Send message">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DIGITAL WELLBEING DASHBOARD PLACEHOLDER -->
+      <section id="view-wellbeing" class="view wellbeing-layout">
+        <div class="section-head">
+          <div>
+            <p class="mono-label">MODULE 02 // TELEMETRY PLACEHOLDER</p>
+            <h2>Digital Wellbeing</h2>
+          </div>
+          <span class="status-tag">SYNCED WITH LOCAL SESSION</span>
+        </div>
+
+        <div class="wellbeing-grid">
+          <!-- Card 1: Screen Time Ring -->
+          <article class="hud-card screen-time-card">
+            <div class="card-head">
+              <span class="mono-label">DAILY SCREEN EXPOSURE</span>
+              <span class="mono-dim">TARGET &lt; 5H</span>
+            </div>
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="58" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="none" />
+                <circle
+                  cx="70"
+                  cy="70"
+                  r="58"
+                  stroke="#ffffff"
+                  stroke-width="8"
+                  fill="none"
+                  stroke-linecap="round"
+                  stroke-dasharray="364.4"
+                  stroke-dashoffset="120"
+                  transform="rotate(-90 70 70)"
+                />
+              </svg>
+              <div class="gauge-center">
+                <strong>3h 24m</strong>
+                <span>TODAY</span>
+              </div>
+            </div>
+            <p class="card-note">14% lower than your 7-day baseline. Keep pacing smoothly.</p>
+          </article>
+
+          <!-- Card 2: Interactive Focus Timer Placeholder -->
+          <article class="hud-card focus-card">
+            <div class="card-head">
+              <span class="mono-label">ORBITAL FOCUS SHIELD</span>
+              <span class="mono-dim" id="focusStatusLabel">STANDBY</span>
+            </div>
+            <div class="focus-timer-display" id="focusTimerDisplay">25:00</div>
+            <div class="focus-controls">
+              <button type="button" id="toggleFocusBtn" class="hud-btn-primary">INITIATE FOCUS</button>
+              <button type="button" id="resetFocusBtn" class="hud-btn-ghost">RESET</button>
+            </div>
+            <p class="card-note">Mutes distractions and shifts Foxy's core into deep-work rhythm.</p>
+          </article>
+
+          <!-- Card 3: Activity Breakdown -->
+          <article class="hud-card breakdown-card">
+            <div class="card-head">
+              <span class="mono-label">CATEGORY TELEMETRY</span>
+              <span class="mono-dim">ESTIMATED</span>
+            </div>
+            <ul class="metric-bars">
+              <li>
+                <div class="metric-row"><span>Deep Work &amp; Code</span><span>1h 48m</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width: 72%"></div></div>
+              </li>
+              <li>
+                <div class="metric-row"><span>Communication</span><span>52m</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width: 38%"></div></div>
+              </li>
+              <li>
+                <div class="metric-row"><span>Media &amp; Browsing</span><span>44m</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width: 28%"></div></div>
+              </li>
+            </ul>
+          </article>
+
+          <!-- Card 4: Foxy AI Wellbeing Advice -->
+          <article class="hud-card insight-card">
+            <div class="card-head">
+              <span class="mono-label">FOXY WELLNESS NOTE</span>
+              <span class="mono-dim">FRIENDLY ADVISORY</span>
+            </div>
+            <p class="insight-quote">
+              "Your screen cadence looks steady today! Remember the 20-20-20 rule: every 20 minutes, look at something 20 feet away for 20 seconds. Want me to remind you during your next focus block?"
+            </p>
+            <button type="button" id="askWellbeingTipBtn" class="hud-btn-ghost">ASK FOXY FOR A BREAK PLAN</button>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation Dock (Android / Small Screens) -->
+    <nav class="mobile-dock" aria-label="Mobile Navigation">
+      <button type="button" class="dock-btn active" data-view="assistant">CORE</button>
+      <button type="button" class="dock-btn" data-view="wellbeing">WELLBEING</button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
